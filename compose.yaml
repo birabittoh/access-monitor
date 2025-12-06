@@ -1,0 +1,23 @@
+services:
+  access-monitor:
+    build: .
+    container_name: access-monitor
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # Mount host journal for reading logs
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      # Persist database
+      - ./data:/root/data
+      # Environment file
+      - ./.env:/root/.env:ro
+    environment:
+      - TZ=Europe/Rome
+    # Privileged mode to access system logs
+    privileged: true
+    # Alternative: use specific capabilities instead of privileged
+    # cap_add:
+    #   - SYS_ADMIN
+    #   - DAC_READ_SEARCH
